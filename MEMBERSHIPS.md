@@ -22,3 +22,9 @@ Send POST requests with a JSON body as text/plain and no cookies. Specify `app` 
 - Webhooks verify the raw payload signature, deduplicate event IDs and reconcile against current Stripe subscriptions. Access checks also read Stripe directly. Missing payment, past-due, paused, cancelled or expired subscriptions do not unlock features. A scheduled cancellation remains active until the paid term ends.
 
 Netlify Blobs stores per-app customer mappings, expiring email sessions, code digests, rate counters, checkout references and webhook state. No images are required. Expired records are rejected at read time. Set a retention and cleanup policy before wide rollout. The standalone FLIPSIDE client is a private pilot. A local HTML editor can be modified. Put valuable protected work behind an authenticated server before treating this as copy protection.
+
+## Existing Payzip production gateway
+
+With PAYZIP_USE_GATEWAY=true in production, the existing signature-verified /api/webhook/stripe handler also reconciles membership events. Keep its original checkout events and add the subscription and invoice events listed above. The dedicated destination is an alternative. The existing Stripe key is used only if a separate membership key is absent. A cached subscription and invoice read check blocks checkout if access is missing. Supply a separate restricted PAYZIP_MEMBER_KEY if required.
+
+The Personal plan accepts default scopes for non-secret IDs. Store private credentials as Netlify secrets. PAYZIP_MODE must remain unset until email delivery is ready. Test in isolation before enabling live billing.

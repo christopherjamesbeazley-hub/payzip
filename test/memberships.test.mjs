@@ -103,3 +103,14 @@ test("signed webhooks reconcile current Stripe status, reject forgery and dedupl
  const before=f.values.get(key).etag;sub.status="canceled";await send("evt_1");assert.equal(f.values.get(key).etag,before)
  await send("evt_late");assert.equal(f.values.get(key).data.state,"none")
 })
+
+test("shared production gateway still requires explicit activation and email",async()=>{
+ const {settings}=await import("../lib/membership-runtime.mjs")
+ const base={...env,CONTEXT:"production",PAYZIP_USE_GATEWAY:"true",PAYZIP_MODE:"live",STRIPE_SECRET_KEY:"rk_live_example",STRIPE_WEBHOOK_SECRET:"whsec_example"}
+ assert.equal(enabled(app,settings(base)),false)
+ const full={...base,PAYZIP_MAIL_FROM:"billing@example.org",PAYZIP_RESEND_KEY:"example"}
+ assert.equal(enabled(app,settings(full)),true)
+ assert.equal(enabled(app,settings({...full,PAYZIP_MODE:""})),false)
+ assert.equal(enabled(app,settings({...full,CONTEXT:"deploy-preview"})),false)
+ assert.equal(enabled(app,settings({...full,PAYZIP_USE_GATEWAY:"false"})),false)
+})
