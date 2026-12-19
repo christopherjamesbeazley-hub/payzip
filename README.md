@@ -2,7 +2,7 @@
 
 A small Netlify site that takes payments through **Stripe** (iDEAL, cards, Apple Pay …), **Tikkie Business** and, optionally, **Mollie**. Deploy it once; any website then gets pay buttons by pasting two lines.
 
-No npm packages, no database, no build step.
+The original one-time flow has no build step. Memberships use the Stripe SDK and Netlify Blobs.
 
 ## Add pay buttons to any website
 
@@ -105,3 +105,7 @@ Each owner needs their **own** Stripe account (and Tikkie Business / Mollie if u
 ## Deploy notes
 
 Netlify imports `christopherjamesbeazley-hub/payzip`, branch `main`. Leave base directory and build command empty; `netlify.toml` sets `public` and `netlify/functions`. Drag-and-drop deploys don't include functions, so always deploy from GitHub.
+
+## Payzip Memberships
+
+See [Memberships](MEMBERSHIPS.md) for the reusable subscription API, passwordless sign-in, portal and Stripe setup. Run npm ci for the membership functions. Existing one-off products use a separate checkout path.

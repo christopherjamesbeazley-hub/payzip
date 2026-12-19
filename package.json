@@ -1,0 +1,1 @@
+{"name":"payzip-gateway","private":true,"type":"module","scripts":{"test":"node --test"},"dependencies":{"@netlify/blobs":"^11.1.15","stripe":"^23.4.0"}}
