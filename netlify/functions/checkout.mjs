@@ -40,6 +40,7 @@ export default async (req) => {
   const productId = String(p.product || "");
   const product = Object.hasOwn(products, productId) ? products[productId] : null;
   if (!product) return fail(400, `Unknown product "${productId}"`);
+  if (product.requiresExportOrder) return fail(400, "Start this purchase from the export screen.");
 
   const providerName = p.provider ? String(p.provider).toLowerCase() : defaultProvider(product);
   if (!providerName || !Object.hasOwn(providers, providerName)) {

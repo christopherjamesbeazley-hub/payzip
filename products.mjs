@@ -26,6 +26,10 @@ const tarot = (name, amount) => ({ name, amount, currency: "EUR", providers: ["s
   requiresTarotOrder: true, successUrl: tarotHome, cancelUrl: tarotHome });
 
 export const products = {
+  "flipside-export": {
+    name: "FLIPSIDE — one grid or carousel export", amount: 100, currency: "EUR",
+    providers: ["stripe"], hidden: true, requiresExportOrder: true,
+  },
   "parot-single": tarot("Single Card", 400),
   "parot-past-present-future": tarot("Past–Present–Future", 1000),
   "parot-crossroads": tarot("Crossroads", 1000),
