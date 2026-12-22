@@ -60,10 +60,16 @@ export default async (req) => {
 
   const base = (process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
   let successUrl = product.successUrl || `${base}/thanks.html`;
+  let cancelUrl = product.cancelUrl || `${base}/cancelled.html`;
   if (product.requiresTarotOrder) {
     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(ref || "") || quantity !== 1)
       return fail(400, "Start this reading from Parot Tarot.");
-    const destination = new URL(successUrl);
+    // The reading is bound to an HttpOnly cookie on the site that started it.
+    const referringOrigin = siteOf(req.headers.get("referer"), base);
+    const tarotOrigins = ["https://parrot-tarot.com", "https://www.parrot-tarot.com",
+      "https://parot-tarot-project.netlify.app"];
+    const destination = new URL(tarotOrigins.includes(referringOrigin) ? referringOrigin : tarotOrigins[0]);
+    cancelUrl = destination.href;
     destination.searchParams.set("order", ref);
     successUrl = destination.href;
   }
@@ -77,7 +83,7 @@ export default async (req) => {
       email,
       ref,
       successUrl,
-      cancelUrl: product.cancelUrl || `${base}/cancelled.html`,
+      cancelUrl,
       webhookUrl: `${base}/api/webhook/mollie`,
       returnTo,
     });
