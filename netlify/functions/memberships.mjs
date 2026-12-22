@@ -1,4 +1,4 @@
-import {runtime,enabled,billingReadable} from "../../lib/membership-runtime.mjs";
+import {runtime,setupIssue,billingReadable} from "../../lib/membership-runtime.mjs";
 import {Problem} from "../../lib/memberships.mjs";
 import {catalogue,publicPlans} from "../../lib/membership-plans.mjs";
 
@@ -14,10 +14,10 @@ export default async function handle(req,context){
    const body=JSON.parse(raw);
    const c=catalogue(body?.app);
    if(!c)return reply({error:"unknown_app"},400);
-   const readable=await billingReadable();
-   const available=enabled(c.app)&&readable;
+   const setup=setupIssue(c.app) || (await billingReadable()?null:"billing");
+   const available=setup===null;
    if(body.action==="plans")return reply({app:c.app,plans:publicPlans(c),available,mode:available?process.env.PAYZIP_MODE:"disabled",
-     setup:available?null:!readable?"billing":(!process.env.PAYZIP_RESEND_KEY||!process.env.PAYZIP_MAIL_FROM)?"email":"configuration"});
+     setup});
    if(!available)return reply({error:"setup_required"},503);
    return reply(await runtime().run(body,context?.ip||"unknown"));
  }catch(e){
