@@ -1,4 +1,4 @@
-import {runtime} from "../../lib/membership-runtime.mjs";
+import {runtime,functionSettings} from "../../lib/membership-runtime.mjs";
 import {apps} from "../../lib/membership-plans.mjs";
 import {enabled} from "../../lib/membership-runtime.mjs";
 
@@ -16,8 +16,9 @@ export async function receive(req,service,secret){
    return new Response("ok");
  }catch{return new Response("Retry",{status:500})}
 }
-export default async function handle(req){
+export default async function handle(req,context){
  if(req.method!=="POST")return new Response("POST only",{status:405});
- if(!Object.keys(apps).some(app=>enabled(app)))return new Response("Not ready",{status:503});
- return receive(req,runtime(),process.env.PAYZIP_MEMBER_WEBHOOK_SECRET);
+ const env=functionSettings(context);
+ if(!process.env.PAYZIP_MEMBER_WEBHOOK_SECRET||!Object.keys(apps).some(app=>enabled(app,env)))return new Response("Not ready",{status:503});
+ return receive(req,runtime(env),process.env.PAYZIP_MEMBER_WEBHOOK_SECRET);
 }

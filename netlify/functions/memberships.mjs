@@ -1,4 +1,4 @@
-import {runtime,setupIssue,billingReadable} from "../../lib/membership-runtime.mjs";
+import {runtime,setupIssue,billingReadable,functionSettings} from "../../lib/membership-runtime.mjs";
 import {Problem} from "../../lib/memberships.mjs";
 import {catalogue,publicPlans} from "../../lib/membership-plans.mjs";
 
@@ -14,12 +14,13 @@ export default async function handle(req,context){
    const body=JSON.parse(raw);
    const c=catalogue(body?.app);
    if(!c)return reply({error:"unknown_app"},400);
-   const setup=setupIssue(c.app) || (await billingReadable()?null:"billing");
+   const env=functionSettings(context);
+   const setup=setupIssue(c.app,env) || (await billingReadable(env)?null:"billing");
    const available=setup===null;
    if(body.action==="plans")return reply({app:c.app,plans:publicPlans(c),available,mode:available?process.env.PAYZIP_MODE:"disabled",
      setup});
    if(!available)return reply({error:"setup_required"},503);
-   return reply(await runtime().run(body,context?.ip||"unknown"));
+   return reply(await runtime(env).run(body,context?.ip||"unknown"));
  }catch(e){
    if(e instanceof Problem)return reply({error:e.message},e.status);
    if(e instanceof SyntaxError)return reply({error:"invalid_request"},400);

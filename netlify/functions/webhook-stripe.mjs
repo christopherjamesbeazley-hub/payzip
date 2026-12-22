@@ -1,11 +1,11 @@
 import { checkSignature, toPaidEvent } from "../../lib/stripe.mjs";
 import { fulfil } from "../../lib/fulfil.mjs";
-import { enabled, runtime } from "../../lib/membership-runtime.mjs";
+import { enabled, runtime, functionSettings } from "../../lib/membership-runtime.mjs";
 import { apps } from "../../lib/membership-plans.mjs";
 
 export const config = { path: "/api/webhook/stripe" };
 
-export default async (req) => {
+export default async (req,context) => {
   if (req.method !== "POST") return new Response("POST only", { status: 405 });
 
   const raw = await req.text();
@@ -17,10 +17,11 @@ export default async (req) => {
 
   try {
     const event = JSON.parse(raw);
-    if (process.env.PAYZIP_USE_GATEWAY === "true" && process.env.CONTEXT === "production"
+    const env=functionSettings(context);
+    if (env.PAYZIP_USE_GATEWAY === "true" && env.CONTEXT === "production"
       && (event.type.startsWith("invoice.") || event.type.startsWith("customer.subscription.")
-        || event.data?.object?.mode === "subscription") && Object.keys(apps).some(app => enabled(app))) {
-      await runtime().sync(event);
+        || event.data?.object?.mode === "subscription") && Object.keys(apps).some(app => enabled(app,env))) {
+      await runtime(env).sync(event);
     }
     if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
       console.log(JSON.stringify({

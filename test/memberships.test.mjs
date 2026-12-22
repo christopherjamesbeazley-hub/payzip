@@ -114,3 +114,15 @@ test("shared production gateway still requires explicit activation and email",as
  assert.equal(enabled(app,settings({...full,CONTEXT:"deploy-preview"})),false)
  assert.equal(enabled(app,settings({...full,PAYZIP_USE_GATEWAY:"false"})),false)
 })
+
+test("Netlify runtime metadata gates live billing without build variables",async()=>{
+ const {functionSettings}=await import("../lib/membership-runtime.mjs")
+ const base={...env,URL:undefined,CONTEXT:undefined,PAYZIP_MODE:"live",PAYZIP_USE_GATEWAY:"true",
+   STRIPE_SECRET_KEY:"rk_live_example",STRIPE_WEBHOOK_SECRET:"whsec_example",
+   PAYZIP_MAIL_FROM:"billing@example.org",PAYZIP_RESEND_KEY:"example"}
+ const check=(context,published)=>enabled(app,functionSettings({deploy:{context,published},site:{url:"https://example.org"}},base))
+ assert.equal(check("production",true),true)
+ assert.equal(check("production",false),false)
+ assert.equal(check("deploy-preview",true),false)
+ assert.equal(check(undefined,true),false)
+})
